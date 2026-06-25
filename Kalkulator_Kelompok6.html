@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Turunan - Kelompok 6</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Algebra.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Calculus.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Solve.js"></script>
+
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            background-color: #eef8fc; /* Warna background tema */
+            line-height: 1.5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .calculator-container {
+            background-color: #ffffff;
+            border-radius: 15px; /* Mengikuti gaya card tema */
+            padding: 40px 30px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 2rem;
+            text-align: center;
+            color: #111111;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777777;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #111111;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #24cbd1;
+            box-shadow: 0 0 5px rgba(36, 203, 209, 0.4);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: #24cbd1;
+            color: #ffffff;
+            border: 2px solid #24cbd1;
+            padding: 12px 20px;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #ffffff;
+            color: #24cbd1;
+        }
+
+        .button-secondary {
+            background-color: #35b5ff;
+            border-color: #35b5ff;
+        }
+
+        .button-secondary:hover {
+            background-color: #ffffff;
+            color: #35b5ff;
+        }
+
+        .result-box {
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 80px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #333333;
+        }
+
+        .step {
+            margin-bottom: 10px;
+        }
+
+        .error {
+            color: #da2b1e; /* Warna danger dari tema */
+            font-weight: bold;
+        }
+
+        .note {
+            font-size: 0.85rem;
+            color: #666666;
+            margin-top: 20px;
+            background: #f5feff;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #24cbd1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-container">
+        <h1>Kalkulator Turunan Kelompok 6</h1>
+        <div class="subtitle">Kalkulus</div>
+        
+        <div class="input-group">
+            <label for="functionInput">Masukkan Fungsi f(x):</label>
+            <input type="text" id="functionInput" placeholder="Contoh: 2*x^2 - 10*x + 5" value="2*x^2 - 10*x + 5">
+        </div>
+
+        <div class="button-group">
+            <button onclick="calculate('turunan')">
+                Tentukan Turunan
+            </button>
+            <button class="button-secondary" onclick="calculate('interval')">
+                Tentukan Naik & Turun
+            </button>
+        </div>
+
+        <div class="input-group">
+            <label>Cara Penyelesaian:</label>
+            <div id="resultOutput" class="result-box">Menunggu input...</div>
+        </div>
+
+        <div class="note">
+            <strong>Cara penulisan fungsi:</strong><br>
+            • Pangkat gunakan <code>^</code> (contoh: <code>x^2</code>)<br>
+            • Perkalian gunakan <code>*</code> (contoh: <code>3*x^4</code>)<br>
+            • Pecahan gunakan <code>/</code> (contoh: <code>5/(x^2)</code>)<br>
+            • Akar gunakan <code>sqrt(x)</code> (contoh: <code>2*sqrt(x)</code>)<br>
+        </div>
+    </div>
+
+    <script>
+        function calculate(operation) {
+            const funcInput = document.getElementById('functionInput').value;
+            const resultBox = document.getElementById('resultOutput');
+            
+            if (!funcInput.trim()) {
+                resultBox.innerHTML = '<span class="error">Masukkan fungsi terlebih dahulu.</span>';
+                return;
+            }
+
+            try {
+                let htmlOutput = "";
+                
+                // 1. Calculate the first derivative
+                let derivative = nerdamer(`diff(${funcInput}, x)`).text();
+                
+                if (operation === 'turunan') {
+                    htmlOutput += `<div class="step"><strong>f(x)</strong> = ${nerdamer(funcInput).text()}</div>`;
+                    htmlOutput += `<div class="step"><strong>f'(x)</strong> = ${derivative}</div>`;
+                } 
+                else if (operation === 'interval') {
+                    
+                    htmlOutput += `<div class="step" style="border-bottom: 1px solid #ddd; padding-bottom: 10px;"><strong>Menghitung turunan :</strong><br>`;
+                    htmlOutput += `f(x) = ${nerdamer(funcInput).text()}<br>`;
+                    htmlOutput += `f'(x) = ${derivative}</div>`;
+
+                    // 2. Find critical points by setting derivative to 0
+                    let solutions = nerdamer.solveEquations(`${derivative} = 0`, 'x');
+                    
+                    htmlOutput += `<div class="step" style="margin-top:10px;"><strong>Mencari titik kritis :</strong><br>`;
+                    htmlOutput += `${derivative} = 0<br>`;
+                    
+                    if (solutions.length === 0) {
+                        htmlOutput += `<em>Tidak ada titik kritis (fungsi selalu naik/turun atau tidak terdefinisi).</em></div>`;
+                    } else {
+                        let criticalPoint = parseFloat(eval(solutions[0]));
+                        htmlOutput += `x = ${criticalPoint.toFixed(2)}</div>`;
+                        
+                        // 3. Test intervals
+                        htmlOutput += `<div class="step" style="margin-top:10px; border-top: 1px solid #ddd; padding-top: 10px;"><strong>Uji tanda interval :</strong><br>`;
+                        
+                        let testUp = criticalPoint + 1;
+                        let valUp = nerdamer(derivative).evaluate({x: testUp}).text();
+                        let isUpPositive = parseFloat(valUp) > 0;
+                        
+                        let testDown = criticalPoint - 1;
+                        let valDown = nerdamer(derivative).evaluate({x: testDown}).text();
+                        let isDownPositive = parseFloat(valDown) > 0;
+
+                        htmlOutput += `Jika x > ${criticalPoint}: <br>`;
+                        htmlOutput += `&nbsp;&nbsp;f'(${testUp}) = ${valUp} (${isUpPositive ? 'Positif -> Fungsi Naik' : 'Negatif -> Fungsi Turun'})<br><br>`;
+
+                        htmlOutput += `Jika x < ${criticalPoint}: <br>`;
+                        htmlOutput += `&nbsp;&nbsp;f'(${testDown}) = ${valDown} (${isDownPositive ? 'Positif -> Fungsi Naik' : 'Negatif -> Fungsi Turun'})<br>`;
+                        
+                        htmlOutput += `</div>`;
+                    }
+                }
+
+                resultBox.innerHTML = htmlOutput;
+
+            } catch (error) {
+                resultBox.innerHTML = `<span class="error">Error: Format matematika tidak dikenali. Pastikan penulisan fungsi menggunakan standar yang benar (gunakan tanda * untuk perkalian).</span>`;
+                console.error(error);
+            }
+        }
+    </script>
+
+</body>
+</html>
